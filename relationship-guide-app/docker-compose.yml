@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  angular-app:
+    container_name: relationship-guide-frontend
+    build:
+      context: .
+      dockerfile: Dockerfile.angular
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    depends_on:
+      - ollama
+
+  ollama:
+    image: ollama/ollama:rocm
+    container_name: ollama-service-rocm
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri:/dev/dri
+    group_add:
+      - "108"
+      - "44"
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
